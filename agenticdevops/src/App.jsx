@@ -7,7 +7,7 @@ export default function App() {
   function handleClick() {
     setCount(count + 1)
   }
-
+  //esta es una linea sin ninguna funcion
   return (
     <div style={{ padding: '20px' }}>
       <h1>Agentic DevOps Challenge</h1>
