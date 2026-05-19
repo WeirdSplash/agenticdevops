@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: app
+  namespace: production
+spec:
+  serviceName: app
+  replicas: 3
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+      - name: app
+        image: app:latest
+        # BUG #6: imagePullPolicy set to Always but image not in registry
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        # BUG #7: Resource requests are too high for local cluster
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "2"
+          limits:
+            memory: "4Gi"
+            cpu: "4"
+        # BUG #8: Liveness probe checking wrong port
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        # BUG #9: Readiness probe not configured properly
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5

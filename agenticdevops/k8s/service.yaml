@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: production
+spec:
+  # BUG #10: Service type should be ClusterIP for internal, but using LoadBalancer
+  type: LoadBalancer
+  # BUG #11: Wrong port configuration
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080  # Should be 3000, the container port
+  selector:
+    app: app

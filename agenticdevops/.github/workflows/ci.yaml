@@ -1,0 +1,37 @@
+name: CI Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # BUG #3: Missing npm install step
+      
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests
+        run: CI=true npm run test
+
+      - name: Build application
+        run: npm run build
+
+      # BUG #4: Wrong artifact path - will cause issues
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: build
+          path: dist/
+
+      - name: Build Docker image
+        # BUG #5: Syntax error in Docker build command
+        run: docker build -t app:latest .
